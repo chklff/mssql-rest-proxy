@@ -11,10 +11,45 @@ services:
   server:
     build:
       context: .
+    env_file:
+      - .env
     environment:
+      HOST: 0.0.0.0
       NODE_ENV: production
+      API_TOKEN: ${API_TOKEN:?Set API_TOKEN in .env}
+      PORT: 5478
+    expose:
+      - "5478"
+    networks:
+      - backend
+      - database-egress
+
+  tls-proxy:
+    image: caddy:2.10.2-alpine
+    depends_on:
+      - server
+    environment:
+      API_HOSTNAME: ${API_HOSTNAME:?Set API_HOSTNAME in .env to a public DNS name}
     ports:
-      - 5478:5478
+      - "443:443"
+      - "443:443/udp"
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy-data:/data
+      - caddy-config:/config
+    networks:
+      - edge
+      - backend
+
+networks:
+  edge:
+  database-egress:
+  backend:
+    internal: true
+
+volumes:
+  caddy-data:
+  caddy-config:
 
 # The commented out section below is an example of how to define a PostgreSQL
 # database that your application can use. `depends_on` tells Docker Compose to

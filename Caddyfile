@@ -1,0 +1,13 @@
+{
+    auto_https disable_redirects
+}
+
+{$API_HOSTNAME} {
+    tls {
+        issuer acme {
+            disable_http_challenge
+        }
+    }
+
+    reverse_proxy server:5478
+}

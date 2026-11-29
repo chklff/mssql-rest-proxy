@@ -1,5 +1,6 @@
 require('dotenv').config();
 const sql = require('mssql');
+const { getTrustServerCertificate } = require('./dbTlsConfig');
 
 const dbConfig = {
     user: process.env.DB_USER,
@@ -9,7 +10,7 @@ const dbConfig = {
     database: process.env.DB_DATABASE,
     options: {
         encrypt: true, // if you're on Azure
-        trustServerCertificate: process.env.TRUST_SERVER === 'true' // change to true for local development / self-signed certificates
+        trustServerCertificate: getTrustServerCertificate()
     }
 };
 
