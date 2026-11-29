@@ -1,8 +1,10 @@
 require('dotenv').config();
 const express = require('express');
 const sql = require('mssql');
-const fs = require('fs');
+const { getTrustServerCertificate } = require('./dbTlsConfig');
+const { createApiTokenAuth } = require('./auth');
 const app = express();
+app.use(createApiTokenAuth(process.env.API_TOKEN));
 app.use(express.json());
 
 const dbConfig = {
@@ -12,14 +14,9 @@ const dbConfig = {
     database: process.env.DB_DATABASE,
     port:Number(process.env.DB_PORT),
     options: {
-        encrypt: true, 
-        trustServerCertificate: process.env.TRUST_SERVER === 'true',
-        // cryptoCredentialsDetails: {
-        //     minVersion: 'TLSv1.2', // Specify the minimum TLS version (adjust as needed)
-        //     cert: fs.readFileSync('path/to/certificate.pem'), // Path to your certificate file
-        //     key: fs.readFileSync('path/to/private-key.key'), // Path to your private key file
-        // },
-        enableArithAbort: true, // Enable ArithAbort for compatibility // change to true for local development / self-signed certificates
+        encrypt: true,
+        trustServerCertificate: getTrustServerCertificate(),
+        enableArithAbort: true
     }
 };
 
@@ -57,4 +54,5 @@ app.get('/test-db', async (req, res) => {
 
 
 const PORT = process.env.PORT || 5478;
-app.listen(PORT, () => console.log(`Server running on port ${PORT}`));
+const HOST = process.env.HOST || '127.0.0.1';
+app.listen(PORT, HOST, () => console.log(`Server running on ${HOST}:${PORT}`));
